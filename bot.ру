@@ -6,8 +6,9 @@ from aiogram import Bot, Dispatcher, F, types
 from aiogram.filters import CommandStart
 from aiogram.types import LabeledPrice, PreCheckoutQuery, WebAppInfo, InlineKeyboardMarkup, InlineKeyboardButton
 
-BOT_TOKEN = "ВСТАВЬ_СЮДА_СВОЙ_ТОКЕН"
+BOT_TOKEN = "@BotFather"
 WEBAPP_URL = "https://github.io"
+
 
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
