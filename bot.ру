@@ -6,68 +6,74 @@ from aiogram import Bot, Dispatcher, F, types
 from aiogram.filters import CommandStart
 from aiogram.types import LabeledPrice, PreCheckoutQuery, WebAppInfo, InlineKeyboardMarkup, InlineKeyboardButton
 
-BOT_TOKEN = "9203926704:AAEH7inOIVUtVHRRhnaR5Mod0DJeezOoEL8"
-WEBAPP_URL = "https://github.io"
-
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "9203926704:AAHHqMFfl1pKrn6OJj0_MrN7Bsq_GBwXVQg")
+WEBAPP_URL = "https://edvinalastalo2013-byte.github.io/starsgame/"
 
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
 
+
 @dp.message(CommandStart())
 async def cmd_start(message: types.Message):
-kb = InlineKeyboardMarkup(inline_keyboard=[
-[InlineKeyboardButton(text="🎮 Открыть StarsUP", web_app=WebAppInfo(url=WEBAPP_URL))],
-[
-InlineKeyboardButton(text="⭐️ Купить 100 звёзд", callback_data="buy_100"),
-InlineKeyboardButton(text="⭐️ Купить 500 звёзд", callback_data="buy_500")
-]
-])
-await message.answer(
-"Добро пожаловать в StarsUP!\n"
-"Запускай мини-приложение или пополняй баланс через Telegram Stars:",
-reply_markup=kb,
-parse_mode="Markdown"
-)
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="🎮 Открыть StarsUP", web_app=WebAppInfo(url=WEBAPP_URL))],
+        [
+            InlineKeyboardButton(text="⭐ Купить 100 звёзд", callback_data="buy_100"),
+            InlineKeyboardButton(text="⭐ Купить 500 звёзд", callback_data="buy_500")
+        ]
+    ])
+    await message.answer(
+        "Добро пожаловать в **StarsUP**!\n"
+        "Запускай мини-приложение или пополняй баланс через Telegram Stars:",
+        reply_markup=kb,
+        parse_mode="Markdown"
+    )
+
 
 @dp.callback_query(F.data.startswith("buy_"))
 async def send_stars_invoice(callback: types.CallbackQuery):
-amount = int(callback.data.split("")[1])
-prices = [LabeledPrice(label=f"{amount} StarsUP звёзд", amount=amount)]
-await callback.message.answer_invoice(
-title="Пополнение баланса StarsUP",
-description=f"Зачисление {amount} ⭐️ на игровой счёт",
-payload=f"topup{amount}_{callback.from_user.id}",
-provider_token="",
-currency="XTR",
-prices=prices
-)
-await callback.answer()
+    amount = int(callback.data.split("_")[1])
+    prices = [LabeledPrice(label=f"{amount} StarsUP звёзд", amount=amount)]
+    await callback.message.answer_invoice(
+        title="Пополнение баланса StarsUP",
+        description=f"Зачисление {amount} ⭐ на игровой счёт",
+        payload=f"topup_{amount}_{callback.from_user.id}",
+        provider_token="",
+        currency="XTR",
+        prices=prices
+    )
+    await callback.answer()
+
 
 @dp.pre_checkout_query()
 async def process_pre_checkout(pre_checkout_query: PreCheckoutQuery):
-await bot.answer_pre_checkout_query(pre_checkout_query.id, ok=True)
+    await bot.answer_pre_checkout_query(pre_checkout_query.id, ok=True)
+
 
 @dp.message(F.successful_payment)
 async def process_successful_payment(message: types.Message):
-stars_paid = message.successful_payment.total_amount
-await message.answer(
-f"✅ Оплата прошла успешно! Получено: {stars_paid} ⭐️",
-parse_mode="Markdown"
-)
+    stars_paid = message.successful_payment.total_amount
+    await message.answer(
+        f"✅ Оплата прошла успешно! Получено: **{stars_paid} ⭐**",
+        parse_mode="Markdown"
+    )
+
 
 async def handle_ping(request):
-return web.Response(text="StarsUP Bot is running!")
+    return web.Response(text="StarsUP Bot is running!")
+
 
 async def main():
-logging.basicConfig(level=logging.INFO)
-app = web.Application()
-app.router.add_get("/", handle_ping)
-runner = web.AppRunner(app)
-await runner.setup()
-port = int(os.environ.get("PORT", 10000))
-site = web.TCPSite(runner, "0.0.0.0", port)
-await site.start()
-await dp.start_polling(bot)
+    logging.basicConfig(level=logging.INFO)
+    app = web.Application()
+    app.router.add_get("/", handle_ping)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    port = int(os.environ.get("PORT", 10000))
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    await site.start()
+    await dp.start_polling(bot)
 
-if __name__ == "_main_":
-asyncio.run(main())
+
+if __name__ == "__main__":
+    asyncio.run(main())
