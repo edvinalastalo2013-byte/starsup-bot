@@ -1,10 +1,12 @@
+import os
 import asyncio
 import logging
+from aiohttp import web
 from aiogram import Bot, Dispatcher, F, types
 from aiogram.filters import CommandStart
 from aiogram.types import LabeledPrice, PreCheckoutQuery, WebAppInfo, InlineKeyboardMarkup, InlineKeyboardButton
 
-BOT_TOKEN = "@BotFather"
+BOT_TOKEN = "ВСТАВЬ_СЮДА_СВОЙ_ТОКЕН"
 WEBAPP_URL = "https://github.io"
 
 bot = Bot(token=BOT_TOKEN)
@@ -46,18 +48,25 @@ await bot.answer_pre_checkout_query(pre_checkout_query.id, ok=True)
 
 @dp.message(F.successful_payment)
 async def process_successful_payment(message: types.Message):
-payment = message.successful_payment
-stars_paid = payment.total_amount
+stars_paid = message.successful_payment.total_amount
 await message.answer(
-f"✅ Оплата прошла успешно!\n"
-f"Получено: {stars_paid} ⭐️\n"
-f"ID транзакции: {payment.telegram_payment_charge_id}",
+f"✅ Оплата прошла успешно! Получено: {stars_paid} ⭐️",
 parse_mode="Markdown"
 )
 
+async def handle_ping(request):
+return web.Response(text="StarsUP Bot is running!")
+
 async def main():
 logging.basicConfig(level=logging.INFO)
+app = web.Application()
+app.router.add_get("/", handle_ping)
+runner = web.AppRunner(app)
+await runner.setup()
+port = int(os.environ.get("PORT", 10000))
+site = web.TCPSite(runner, "0.0.0.0", port)
+await site.start()
 await dp.start_polling(bot)
 
-if __name__ == __"main"__:
+if name == "main":
 asyncio.run(main())
