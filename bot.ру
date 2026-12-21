@@ -69,5 +69,5 @@ site = web.TCPSite(runner, "0.0.0.0", port)
 await site.start()
 await dp.start_polling(bot)
 
-if name == «__main__»:
+if __name__ == "_main_":
 asyncio.run(main())
