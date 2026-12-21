@@ -1,0 +1,63 @@
+import asyncio
+import logging
+from aiogram import Bot, Dispatcher, F, types
+from aiogram.filters import CommandStart
+from aiogram.types import LabeledPrice, PreCheckoutQuery, WebAppInfo, InlineKeyboardMarkup, InlineKeyboardButton
+
+BOT_TOKEN = "@BotFather"
+WEBAPP_URL = "https://github.io"
+
+bot = Bot(token=BOT_TOKEN)
+dp = Dispatcher()
+
+@dp.message(CommandStart())
+async def cmd_start(message: types.Message):
+kb = InlineKeyboardMarkup(inline_keyboard=[
+[InlineKeyboardButton(text="🎮 Открыть StarsUP", web_app=WebAppInfo(url=WEBAPP_URL))],
+[
+InlineKeyboardButton(text="⭐️ Купить 100 звёзд", callback_data="buy_100"),
+InlineKeyboardButton(text="⭐️ Купить 500 звёзд", callback_data="buy_500")
+]
+])
+await message.answer(
+"Добро пожаловать в StarsUP!\n"
+"Запускай мини-приложение или пополняй баланс через Telegram Stars:",
+reply_markup=kb,
+parse_mode="Markdown"
+)
+
+@dp.callback_query(F.data.startswith("buy_"))
+async def send_stars_invoice(callback: types.CallbackQuery):
+amount = int(callback.data.split("")[1])
+prices = [LabeledPrice(label=f"{amount} StarsUP звёзд", amount=amount)]
+await callback.message.answer_invoice(
+title="Пополнение баланса StarsUP",
+description=f"Зачисление {amount} ⭐️ на игровой счёт",
+payload=f"topup{amount}_{callback.from_user.id}",
+provider_token="",
+currency="XTR",
+prices=prices
+)
+await callback.answer()
+
+@dp.pre_checkout_query()
+async def process_pre_checkout(pre_checkout_query: PreCheckoutQuery):
+await bot.answer_pre_checkout_query(pre_checkout_query.id, ok=True)
+
+@dp.message(F.successful_payment)
+async def process_successful_payment(message: types.Message):
+payment = message.successful_payment
+stars_paid = payment.total_amount
+await message.answer(
+f"✅ Оплата прошла успешно!\n"
+f"Получено: {stars_paid} ⭐️\n"
+f"ID транзакции: {payment.telegram_payment_charge_id}",
+parse_mode="Markdown"
+)
+
+async def main():
+logging.basicConfig(level=logging.INFO)
+await dp.start_polling(bot)
+
+if __name__ == __"main"__:
+asyncio.run(main())
