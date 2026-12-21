@@ -7,7 +7,7 @@ from aiogram.filters import CommandStart
 from aiogram.types import LabeledPrice, PreCheckoutQuery, WebAppInfo, InlineKeyboardMarkup, InlineKeyboardButton
 
 BOT_TOKEN = "9203926704:AAEH7inOIVUtVHRRhnaR5Mod0DJeezOoEL8"
-WEBAPP_URL = "https://github.io"
+WEBAPP_URL = «https://github.io»
 
 
 bot = Bot(token=BOT_TOKEN)
@@ -69,5 +69,5 @@ site = web.TCPSite(runner, "0.0.0.0", port)
 await site.start()
 await dp.start_polling(bot)
 
-if name == "main":
+if __name__ == "__main__":
 asyncio.run(main())
